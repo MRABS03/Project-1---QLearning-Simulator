@@ -2,7 +2,7 @@
 import Classes.GridWorld as grid
 import Classes.Agent as agent
 
-def train_agent(env, agent, episodes=5):
+def train_agent(env, agent, episodes=50):
     for episode in range(episodes):
         print(episode)
         state = env.start
