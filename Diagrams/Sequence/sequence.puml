@@ -1,0 +1,124 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam DefaultFontName Arial
+skinparam DefaultFontSize 12
+skinparam DefaultFontColor #111111
+
+' Actor styling
+skinparam actor {
+  BackgroundColor #E5E7EB
+  BorderColor #374151
+  FontColor #111111
+  BorderThickness 2
+}
+
+' Participant styling - Frontend (blue tones)
+skinparam participant {
+  BackgroundColor #DBEAFE
+  BorderColor #2563EB
+  FontColor #111111
+  BorderThickness 2
+  RoundCorner 10
+}
+
+' Control styling - Backend (warm tones)
+skinparam control {
+  BackgroundColor #FEF3C7
+  BorderColor #D97706
+  FontColor #111111
+  BorderThickness 2
+  RoundCorner 10
+}
+
+' Database styling
+skinparam database {
+  BackgroundColor #F3F4F6
+  BorderColor #6B7280
+  FontColor #111111
+  BorderThickness 2
+  RoundCorner 10
+}
+
+actor User as U
+participant "App.js" as App <<Frontend>>
+participant "useGridWorld" as UGW <<Frontend>>
+participant "useTraining" as UT <<Frontend>>
+participant "APIUtil" as API <<Frontend>>
+control "FastAPI Main" as FA <<Backend>>
+control "GridWorld" as GW <<Backend>>
+control "QAgent" as QA <<Backend>>
+database "Q-Table" as QT
+
+== Grid Setup Phase ==
+U -> App: Configure grid parameters
+App -> UGW: setGridSetup(config)
+UGW -> API: apiCall('/grid', 'POST', setup)
+API -> FA: POST /grid
+FA -> GW: new GridWorld(rows, cols, start, goal, ...)
+GW -> GW: Initialize grid cells
+FA -> UGW: {status: "Grid setup complete", grid: metadata}
+UGW -> App: Grid state updated
+App -> U: Grid visualization displayed
+
+== Training Initialization ==
+U -> App: Click "Initialize Training"
+App -> UT: startTraining()
+UT -> API: apiCall('/train/start', 'POST', params)
+API -> FA: POST /train/start
+FA -> QA: new QAgent(alpha, gamma, epsilon)
+QA -> QT: Initialize q_table with defaults
+FA -> UT: {status: "Training initialized", training_active: true}
+UT -> App: Training state updated
+App -> U: Training controls enabled
+
+== Step-by-Step Training Loop ==
+loop Each Training Step
+    U -> App: Click "Step" or Auto-step
+    App -> UT: executeTrainingStep()
+    UT -> API: apiCall('/train/step', 'POST')
+    API -> FA: POST /train/step
+    FA -> QA: choose_action(current_state)
+    QA -> QA: epsilon-greedy selection
+    QA -> FA: selected_action
+    FA -> GW: get_next_state(state, action)
+    GW -> FA: next_state
+    FA -> GW: get_reward(next_state)
+    GW -> FA: reward
+    FA -> QA: train_step(env, state)
+    QA -> QA: _update_q(s, a, r, s_next)
+    QA -> QT: Update Q-values
+    QA -> QA: _update_epsilon()
+    QA -> FA: next_state, action, reward
+    FA -> UT: {current_state, action_taken, reward_received, q_table, policy, optimal_path}
+    UT -> App: Training state updated
+    App -> U: Grid visualization updated with new state
+    
+    alt Episode Complete
+        FA -> QA: train_episode() completion
+        QA -> QA: Reset to start state
+        FA -> UT: {episode_complete: true, episode_reward}
+        UT -> App: Episode statistics updated
+    end
+    
+    alt Training Complete
+        FA -> UT: {training_complete: true}
+        UT -> App: Training finished
+        App -> U: Show final results and charts
+    end
+end
+
+== Policy Retrieval ==
+U -> App: View optimal policy
+App -> UT: Request policy data
+UT -> API: apiCall('/policy', 'GET')
+API -> FA: GET /policy
+FA -> GW: get_optimal_policy(agent)
+GW -> QA: Access q_table for best actions
+QA -> GW: Policy mapping
+GW -> FA: Optimal policy
+FA -> UT: {policy, optimal_path}
+UT -> App: Policy visualization data
+App -> U: Display arrows and path on grid
+
+@enduml

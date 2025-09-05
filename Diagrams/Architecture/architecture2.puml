@@ -1,0 +1,116 @@
+@startuml
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam DefaultFontName Arial
+skinparam DefaultFontSize 12
+skinparam DefaultFontColor #111111
+
+' Frontend layer styling
+skinparam rectangle {
+  BackgroundColor<<Frontend>> #DBEAFE
+  BorderColor<<Frontend>> #2563EB
+  FontColor<<Frontend>> #111111
+  BorderThickness 3
+  RoundCorner 15
+}
+
+' Backend layer styling
+skinparam rectangle {
+  BackgroundColor<<Backend>> #FEF3C7
+  BorderColor<<Backend>> #D97706
+  FontColor<<Backend>> #111111
+  BorderThickness 3
+  RoundCorner 15
+}
+
+' API styling
+skinparam rectangle {
+  BackgroundColor<<API>> #F0FDF4
+  BorderColor<<API>> #16A34A
+  FontColor<<API>> #111111
+  BorderThickness 3
+  RoundCorner 15
+}
+
+title GridWorld Q-Learning Application Architecture
+
+rectangle "Frontend Layer (React SPA)" <<Frontend>> {
+  rectangle "App.js\n(Main Component)" as App
+  
+  rectangle "UI Components" as UIComp {
+    rectangle "GridVisualization.js" as GridViz
+    rectangle "GridCell.js" as GridCell  
+    rectangle "GridSetupPanel.js" as SetupPanel
+    rectangle "TrainingPanel.js" as TrainPanel
+    rectangle "StatusDisplay.js" as StatusDisp
+  }
+  
+  rectangle "Custom Hooks" as Hooks {
+    rectangle "useGridWorld.js\n(Grid State Management)" as UseGrid
+    rectangle "useTraining.js\n(Training State Management)" as UseTrain
+  }
+  
+  rectangle "API Layer" as APILayer {
+    rectangle "api.js\n(HTTP Client)" as APIUtil
+  }
+}
+
+rectangle "API Gateway" <<API>> {
+  rectangle "CORS Middleware\n(Cross-Origin Support)" as CORS
+  rectangle "FastAPI Router\n(REST Endpoints)" as Router
+}
+
+rectangle "Backend Layer (Python)" <<Backend>> {
+  rectangle "main.py\n(FastAPI Application)" as Main
+  
+  rectangle "Core Classes" as CoreClasses {
+    rectangle "GridWorld.py\n(Environment Logic)" as GridWorldClass
+    rectangle "Agent.py\n(Q-Learning Algorithm)" as AgentClass
+    rectangle "Cell.py\n(Grid Cell & Types)" as CellClass
+    rectangle "config.py\n(Default Parameters)" as Config
+  }
+}
+
+' Relationships and Data Flow
+App --> UIComp : "renders"
+App --> Hooks : "uses state from"
+Hooks --> APILayer : "makes HTTP calls"
+
+GridViz --> GridCell : "renders grid of"
+App --> SetupPanel : "grid configuration"
+App --> TrainPanel : "training controls"
+App --> StatusDisp : "training results"
+
+UseGrid --> APIUtil : "grid operations"
+UseTrain --> APIUtil : "training operations"
+
+APILayer --> CORS : "HTTP requests"
+CORS --> Router : "validated requests"
+Router --> Main : "route to handlers"
+
+Main --> CoreClasses : "imports and uses"
+GridWorldClass --> CellClass : "composed of cells"
+Main --> AgentClass : "manages Q-learning"
+AgentClass --> Config : "uses defaults"
+
+note right of APILayer
+  **API Endpoints:**
+  • POST /grid - Setup grid
+  • POST /train/start - Initialize training
+  • POST /train/step - Execute step
+  • POST /train/episode - Execute episode
+  • POST /train/batch - Complete training
+  • GET /status - Get current state
+  • GET /policy - Get optimal policy
+  • GET /qtable - Get Q-values
+end note
+
+note right of CoreClasses
+  **Q-Learning Components:**
+  • GridWorld: Environment with rewards/penalties
+  • QAgent: ε-greedy policy + Q-learning updates
+  • Cell: Grid cell types (start, goal, wall, etc.)
+  • Config: Hyperparameters (α=0.1, γ=0.5, ε=0.9)
+end note
+
+@enduml
