@@ -1,0 +1,284 @@
+/* styles.css */
+.App {
+  text-align: center;
+}
+
+.App-header {
+  background-color: #282c34;
+  padding: 20px;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.status {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid #61dafb;
+  border-radius: 5px;
+  background-color: #20232a;
+}
+
+.status-success {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.status-error {
+  color: #f44336;
+  font-weight: bold;
+}
+
+.status-loading {
+  color: #ff9800;
+  font-weight: bold;
+}
+
+.status-idle {
+  color: #9e9e9e;
+  font-weight: bold;
+}
+
+.buttons {
+  margin: 20px 0;
+}
+
+button {
+  background-color: #61dafb;
+  border: none;
+  padding: 10px 20px;
+  margin: 0 10px;
+  border-radius: 5px;
+  color: #282c34;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+button:hover:not(:disabled) {
+  background-color: #21a1c4;
+}
+
+button:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
+}
+
+.loading {
+  margin: 20px 0;
+  color: #ff9800;
+  font-weight: bold;
+}
+
+.instructions {
+  margin-top: 30px;
+  text-align: left;
+  background-color: #20232a;
+  padding: 20px;
+  border-radius: 5px;
+  max-width: 500px;
+}
+
+.instructions code {
+  background-color: #333;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+/* Grid cell styles */
+.grid-cell {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.grid-cell:hover:not(.training-active) {
+  transform: scale(1.05);
+  z-index: 10;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.cell-empty:hover {
+  background-color: #f0f0f0 !important;
+}
+
+.edit-mode-active {
+  box-shadow: 0 0 0 3px #ff7700;
+}
+
+/* Animation for agent */
+.pulse-animation {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+/* Q-values display */
+.q-value-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px;
+  z-index: 5;
+}
+
+.q-value-top, .q-value-bottom {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.q-value-middle {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.q-value {
+  font-size: 0.6rem;
+  font-weight: bold;
+  color: #333;
+  background-color: rgba(255, 255, 255, 0.7);
+  border-radius: 2px;
+  padding: 1px;
+  min-width: 28px;
+  text-align: center;
+}
+
+/* Heatmap with triangles */
+.heatmap-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.heatmap-triangle {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heatmap-triangle.up {
+  clip-path: polygon(0% 0%, 100% 0%, 50% 50%);
+  grid-column: 1 / span 2;
+  grid-row: 1;
+}
+
+.heatmap-triangle.right {
+  clip-path: polygon(100% 0%, 100% 100%, 50% 50%);
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.heatmap-triangle.down {
+  clip-path: polygon(0% 100%, 100% 100%, 50% 50%);
+  grid-column: 1 / span 2;
+  grid-row: 2;
+}
+
+.heatmap-triangle.left {
+  clip-path: polygon(0% 0%, 0% 100%, 50% 50%);
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.heatmap-value {
+  font-size: 0.5rem;
+  font-weight: bold;
+  color: #000;
+  text-shadow: 0 0 2px white;
+  position: absolute;
+  z-index: 6;
+}
+
+.heatmap-value.up {
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.heatmap-value.right {
+  top: 50%;
+  right: 15%;
+  transform: translateY(-50%);
+}
+
+.heatmap-value.down {
+  bottom: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.heatmap-value.left {
+  top: 50%;
+  left: 15%;
+  transform: translateY(-50%);
+}
+
+/* Path arrows */
+.path-arrow {
+  position: absolute;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #8b5cf6;
+  z-index: 15;
+  text-shadow: 0 0 3px white;
+}
+
+/* Policy arrows */
+.policy-arrow {
+  position: absolute;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #8b5cf6;
+  z-index: 20;
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Slider for Q-value size adjustment */
+.q-size-slider {
+  width: 100%;
+  margin: 10px 0;
+}
+
+/* Spinner animation */
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

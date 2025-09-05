@@ -1,0 +1,49 @@
+/* Panel wrapper fixed on the right */
+.setup-panel-wrapper-training {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 320px; /* Adjust panel width */
+  background: #1f2937;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+  transform: translateX(100%);
+  transition: transform 0.3s ease-in-out;
+  z-index: 50; /* Ensure it appears above grid */
+  display: flex;
+  flex-direction: column;
+}
+
+/* Open state - slides into view */
+.setup-panel-wrapper-training.open {
+  transform: translateX(0);
+}
+
+/* Closed state - slides out */
+.setup-panel-wrapper-training.closed {
+  transform: translateX(100%);
+}
+
+.toggle-panel-button {
+    position: absolute;
+    top: 3rem;
+    right: -2rem;
+    background: #333;
+    color: white;
+    border: none;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0 8px 8px 0;
+    cursor: pointer;
+    font-size: 1.2rem;
+}
+
+.toggle-panel-button-training:hover {
+  background: var(--primary-hover, #2563eb);
+}
+
+/* Inside panel content */
+.training-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
